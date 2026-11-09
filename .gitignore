@@ -1,2 +1,5 @@
 # Local inbox configuration for scripts/check-agent-setup.sh
 inbox.local.conf
+
+# Python bytecode
+__pycache__/
