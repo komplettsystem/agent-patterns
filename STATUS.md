@@ -1,5 +1,5 @@
 # Agent Patterns — Status
-_Last updated: 2026-09-23 · Project state: **active**_
+_Last updated: 2026-11-09 · Project state: **active**_
 
 Current state only; history is in the git log.
 
@@ -7,9 +7,9 @@ Current state only; history is in the git log.
 
 | What | Now |
 |---|---|
-| Published | Base rules (`AGENT-BASE.md`, `AGENT-CODING.md`), three loops (research, experiment, triage), `MULTI-AGENT-COMPAT.md`, `scripts/check-agent-setup.sh`. Issues and PRs are closed |
-| What the session hook does | Creates `AGENTS.md` / `AGENT.md` / `CLAUDE.md` in git repos that lack them, reports the Slack inbox, reports which tracked projects have a stale `STATUS.md`, and (opt-in, 2026-09-23) a daily count of transcript actions with no request found, from `scripts/audit-rule-compliance.py --summary` |
-| Open | Projects still carry a copied base in their own `AGENTS.md` instead of referencing the shared rules |
+| Published | Base rules (`AGENT-BASE.md`, 13 rules; `AGENT-CODING.md`), three loops (research, experiment, triage; the experiment loop got an adversarial-panel verdict as a quality signal 2026-10-09), `MULTI-AGENT-COMPAT.md`. Rule 13 (commit and push risk follows visibility) added 2026-09-28, the question test in rule 1 on 2026-10-22, short drafted messages under rule 10 on 2026-10-07. Issues and PRs are closed |
+| Where the hook and scripts live | Since 2026-10-16 in the private `workspace-engine/plugin/harness/` (session hook, rule audit, judgment drift check, reply-label and question-count Stop hooks, user-message extraction, token ledger, `sync-agent-base.py`). `scripts/` here is a frozen copy as of 2026-10-09, left so older sessions keep working (per the 10-16 handover); `inbox.local.conf` is no longer read |
+| Open | Copies of the base in other repos are kept current with `sync-agent-base.py` (dry run 2026-11-09: all up to date except `AI-first-PM-workflow`, which has local edits and is a retrospective test case). Whether to delete the frozen scripts here or keep them as a public example is undecided |
 
 ## Next
 
