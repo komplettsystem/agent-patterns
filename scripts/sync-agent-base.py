@@ -8,7 +8,7 @@ touched.
 
 A repo whose base section matches any committed version of the base file is updated, even
 when a line was reworded. A repo whose base section matches no committed version and has
-lines the new base doesn't contain (local edits, as in AI-first-PM-workflow) is skipped and
+lines the new base doesn't contain (local edits) is skipped and
 those lines are printed: syncing would delete them.
 Dry run by default; --apply writes. Never commits.
 
