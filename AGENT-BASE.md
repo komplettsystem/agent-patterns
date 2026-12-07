@@ -143,8 +143,7 @@ output daily catches these on sight; catch them first.
 4. **Reused formulaic enumeration templates.** E.g. "Two things worth noting. First, ...
    Second, ..." repeated near-verbatim multiple times in one document. Fix: vary the
    lead-in each time.
-5. **Borrowed-metaphor jargon as an importance-marker.** E.g. "load-bearing" used to mean
-   "important." Fix: state directly why something matters.
+5. **Borrowed-metaphor jargon as an importance-marker.** E.g. "load-bearing" used to mean "important," or stock idioms standing in for "is worth having": "earns its keep," "pulls its weight," "does the heavy lifting." Fix: state directly why something matters.
 6. **Empty intensifiers and hedge words used as filler.** "Worth noting," "genuinely,"
    "actually" are fine when doing real contrastive work (e.g. "who it's *actually* built
    for" vs. how it's marketed); they're filler when they only add emphasis. Test: does

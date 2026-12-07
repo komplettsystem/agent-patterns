@@ -9,6 +9,7 @@ Rule 3 for code: write a test that fails for the right reason, then make it pass
 
 - A bug fix starts with a test that reproduces the bug.
 - Test behaviour a user or caller would notice, not internal details.
+- Before saying it works, run it the way it will be used: all the parts together (a page with its script, a client against the real server), and a web page in a real browser. Tests of each part alone don't show that the parts are connected.
 - Skipping tests is allowed for throwaway spikes. Say so explicitly and note that tests are owed.
 
 ## Look up interfaces, don't guess them
