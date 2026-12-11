@@ -10,20 +10,46 @@ A repo whose base section matches any committed version of the base file is upda
 when a line was reworded. A repo whose base section matches no committed version and has
 lines the new base doesn't contain (local edits) is skipped and
 those lines are printed: syncing would delete them.
+The base links to its sibling files (AGENT-CODING.md, RESEARCH-LOOP.md, ...), which do not exist
+next to a copy in another repo. In each copy those links are rewritten: to a relative path into
+the agent-patterns checkout when that checkout sits beside the project, else to the file on
+GitHub, so a link works wherever the copy is read.
 Dry run by default; --apply writes. Never commits.
 
-Usage:  python3 scripts/sync-agent-base.py [--apply] [--root DIR] [--base FILE]
+Usage:  python3 scripts/sync-agent-base.py [--apply] [--root DIR] [--base FILE] [--standards DIR]
         --root defaults to the parent of this repo (the Projects folder).
+        --standards is the agent-patterns checkout the links point into (default: this repo).
 """
 import argparse
 import difflib
 import os
+import re
 import subprocess
 import sys
 
 MARKER = "\n---\n\n## Project-Specific"
 HERE = os.path.dirname(os.path.abspath(__file__))
 STANDARDS_DIR = os.path.dirname(HERE)
+GITHUB = "https://github.com/komplettsystem/agent-patterns/blob/main/"
+SIBLING_LINK = re.compile(r"\]\(([A-Za-z0-9_-]+\.md)(#[^)\s]*)?\)")
+
+
+def render(base, project_dir, standards=STANDARDS_DIR):
+    """The base as it is written into one project: each link to a file of agent-patterns points to the
+    checkout beside the project (relative path) when there is one, else to GitHub. In agent-patterns
+    itself the links stay as they are."""
+    here, repo = os.path.realpath(project_dir), os.path.realpath(standards)
+    if here == repo:
+        return base
+    beside = os.path.dirname(here) == os.path.dirname(repo)
+
+    def fix(m):
+        name, anchor = m.group(1), m.group(2) or ""
+        if not os.path.isfile(os.path.join(repo, name)):
+            return m.group(0)  # not one of this repo's files: leave it
+        target = os.path.relpath(os.path.join(repo, name), here) if beside else GITHUB + name
+        return f"]({target}{anchor})"
+    return SIBLING_LINK.sub(fix, base)
 
 
 def find_agents_files(root):
@@ -74,6 +100,7 @@ def main():
     parser.add_argument("--apply", action="store_true", help="write the changes (default: dry run)")
     parser.add_argument("--root", default=os.path.dirname(STANDARDS_DIR))
     parser.add_argument("--base", default=os.path.join(STANDARDS_DIR, "AGENT-BASE.md"))
+    parser.add_argument("--standards", default=STANDARDS_DIR)
     args = parser.parse_args()
 
     with open(args.base) as f:
@@ -84,7 +111,10 @@ def main():
     for name, path in find_agents_files(args.root):
         with open(path) as f:
             text = f.read()
-        status, new_text, added, removed = plan(text, base, known)
+        folder = os.path.dirname(path)
+        # a copy made before the links were rewritten matches a raw committed base; a later one, a rendered one
+        known_here = known | {render(v, folder, args.standards) for v in known}
+        status, new_text, added, removed = plan(text, render(base, folder, args.standards), known_here)
         if status == "current":
             print(f"{name}: up to date")
         elif status == "no-marker":
