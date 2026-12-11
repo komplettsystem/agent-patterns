@@ -1,5 +1,6 @@
 """Tests for sync-agent-base.py on a temporary projects root."""
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -106,28 +107,23 @@ class SyncAgentBase(unittest.TestCase):
                 f.write("x\n")
         return where
 
-    def test_links_to_sibling_files_point_to_the_checkout_beside_the_project(self):
+    def test_links_to_sibling_files_point_to_github_whether_or_not_a_checkout_is_beside_the_project(self):
+        # a copy is committed and read by people without a checkout: its links must not depend on the layout here
         with open(self.base, "w") as f:
             f.write(self.LINKED)
-        path = self.repo("proj", "# Agent Guidelines\n" + PROJECT)
-        beside = self.checkout(os.path.join(self.root, "agent-patterns"))
-        self.run_script("--apply", "--standards", beside)
-        text = self.read(path)
-        self.assertIn("[AGENT-CODING.md](../agent-patterns/AGENT-CODING.md)", text)
-        self.assertIn("[the loop](../agent-patterns/RESEARCH-LOOP.md#steps)", text)
-        self.assertIn("[other](OTHER.md)", text)  # not a file of agent-patterns: left as it is
-        self.assertIn("[web](https://x.org/a.md)", text)
-        self.assertIn("Project rules stay.", text)
-
-    def test_without_a_checkout_beside_the_project_the_links_point_to_github(self):
-        with open(self.base, "w") as f:
-            f.write(self.LINKED)
-        path = self.repo("proj", "# Agent Guidelines\n" + PROJECT)
-        elsewhere = self.checkout(os.path.join(self.root, "somewhere", "agent-patterns"))
-        self.run_script("--apply", "--standards", elsewhere)
-        text = self.read(path)
-        self.assertIn("[AGENT-CODING.md](https://github.com/komplettsystem/agent-patterns/blob/main/AGENT-CODING.md)", text)
-        self.assertIn("(https://github.com/komplettsystem/agent-patterns/blob/main/RESEARCH-LOOP.md#steps)", text)
+        for where in (("agent-patterns",), ("somewhere", "agent-patterns")):
+            name = "proj-" + str(len(where))
+            path = self.repo(name, "# Agent Guidelines\n" + PROJECT)
+            standards = self.checkout(os.path.join(self.root, *where))
+            self.run_script("--apply", "--standards", standards)
+            text = self.read(path)
+            self.assertIn("[AGENT-CODING.md](https://github.com/komplettsystem/agent-patterns/blob/main/AGENT-CODING.md)", text)
+            self.assertIn("(https://github.com/komplettsystem/agent-patterns/blob/main/RESEARCH-LOOP.md#steps)", text)
+            self.assertNotIn("../", text)
+            self.assertIn("[other](OTHER.md)", text)  # not a file of agent-patterns: left as it is
+            self.assertIn("[web](https://x.org/a.md)", text)
+            self.assertIn("Project rules stay.", text)
+            shutil.rmtree(standards)
 
     def test_a_second_run_finds_the_rewritten_copy_up_to_date(self):
         with open(self.base, "w") as f:
